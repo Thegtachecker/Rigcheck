@@ -1,0 +1,3 @@
+# After an advertising provider approves the site, create /ads.txt using the exact seller record supplied in the publisher account.
+# Google AdSense records commonly use this format, but DO NOT publish this placeholder:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
