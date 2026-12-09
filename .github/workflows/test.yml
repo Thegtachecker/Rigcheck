@@ -14,11 +14,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Run automated tests
         run: node --test tests/*.test.cjs
@@ -31,3 +31,4 @@ jobs:
           node --check project-info.js
           node --check ads.js
           node --check scripts/discover-github-projects.mjs
+          node --check scripts/discovery-classifier.mjs
