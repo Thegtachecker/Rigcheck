@@ -13,7 +13,8 @@ RigCheck is a lightweight community benchmark tracker for unofficial GTA 6 PC pr
 - `ads.js` — disabled-by-default Google AdSense slot bootstrap.
 - `ads.txt.example` — format reminder only; it is not a live `ads.txt` file.
 - `supabase.sql` — database schema, public read/submit policies, and private discovery candidate table.
-- `scripts/discover-github-projects.mjs` — daily GitHub repository discovery; candidates are queued privately and never auto-published.
+- `scripts/discover-github-projects.mjs` and `scripts/discovery-classifier.mjs` — daily GitHub repository discovery, review-only type classification, and exact-description duplicate grouping; candidates are queued privately and never auto-published.
+- `supabase-discovery-upgrade.sql` — one-time migration adding candidate classification and duplicate-review fields to the existing private queue.
 - `.github/workflows/` — automated tests, GitHub Pages deployment, and optional daily discovery.
 - `tests/` — Node built-in automated test suite.
 
@@ -29,6 +30,7 @@ node --check hardware-summary.js
 node --check project-info.js
 node --check ads.js
 node --check scripts/discover-github-projects.mjs
+node --check scripts/discovery-classifier.mjs
 ```
 
 GitHub Actions runs the tests and syntax checks on pushes and pull requests. The Pages workflow publishes only the static website files (`index.html`, `privacy.html`, and the browser JavaScript helpers). It does not publish the SQL schema or discovery script.
@@ -81,12 +83,12 @@ AdSense approval, ad serving, revenue, and timing cannot be guaranteed. Until th
 
 ## Optional daily project discovery
 
-The included scheduled workflow searches public GitHub repository metadata once daily and queues possible candidates in Supabase. It does not verify authenticity or automatically publish a project. It requires repository Actions secrets:
+The included scheduled workflow searches public GitHub repository metadata once daily and queues possible candidates in Supabase. It classifies likely runtimes separately from launchers, trackers, archives, documentation, unrelated matches, and unclear candidates. Exact or near-identical normalized descriptions (token Jaccard similarity ≥0.80, with a minimum description length) receive a shared duplicate-review group. These are heuristic review hints, not proof of common ownership or copying. It does not verify authenticity or automatically publish a project. It requires repository Actions secrets:
 
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 
-Add them only after Supabase is configured, under **Settings → Secrets and variables → Actions**. The service-role key is used only by the private GitHub Action and must never be placed in public files or committed. Until both secrets exist, the scheduled job exits cleanly without doing discovery. The first source is GitHub repository search, not a complete scan of the internet.
+Before the updated workflow runs, open Supabase **SQL Editor** and run the complete `supabase-discovery-upgrade.sql` file once. This adds review-only fields and does not delete existing candidates. Then add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` under GitHub **Settings → Secrets and variables → Actions**. The service-role key is used only by the private GitHub Action and must never be placed in public files or committed. Until both secrets exist, the scheduled job exits cleanly without doing discovery. The source is GitHub repository search, not a complete scan of the internet. GitHub search results have endpoint-specific limits and may be incomplete; see the [GitHub search API documentation](https://docs.github.com/en/rest/search/search).
 
 ## Data and consensus rules
 
