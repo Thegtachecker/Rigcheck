@@ -1,0 +1,27 @@
+
+name: RigCheck checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run automated tests
+        run: node --test tests/*.test.cjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check consensus.js
+          node --check gpu-match.js
+          node --check hardware-summary.js
+          node --check project-info.js
+          node --check ads.js
+          node --check scripts/discover-github-projects.mjs
