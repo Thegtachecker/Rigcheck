@@ -1,6 +1,6 @@
 // Daily discovery of public GitHub repositories that may be relevant to RigCheck.
 // Classification and duplicate groups are review aids only. Nothing is auto-approved or published.
-import { enrichCandidates } from './discovery-classifier.mjs';
+import { enrichCandidates, toCandidateUpsertRow } from './discovery-classifier.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -53,19 +53,25 @@ for (const q of searches) {
 
 // Reclassify the existing queue too, so the current backlog benefits on the next run.
 const base = supabaseUrl.replace(/\/$/, '');
-const existingResponse = await fetch(`${base}/rest/v1/candidate_projects?select=repository_url,repository_name,description,stars,pushed_at,review_status,discovered_from&limit=1000`, {
+const existingResponse = await fetch(`${base}/rest/v1/candidate_projects?select=repository_url,repository_name,description,stars,pushed_at,review_status,discovered_from,last_seen_at&limit=1000`, {
   headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, Accept: 'application/json' }
 });
 if (!existingResponse.ok) throw new Error(`Supabase candidate read failed (${existingResponse.status}): ${(await existingResponse.text()).slice(0, 500)}`);
 const existing = await existingResponse.json();
-for (const row of existing) {
-  if (!discovered.has(row.repository_url)) discovered.set(row.repository_url, row);
+const candidates = new Map(existing.map(row => [row.repository_url, row]));
+const runSeenAt = new Date().toISOString();
+for (const [url, candidate] of discovered) {
+  const previous = candidates.get(url);
+  candidates.set(url, {
+    ...previous,
+    ...candidate,
+    // Never reset a moderator's accepted/rejected decision during rediscovery.
+    review_status: previous?.review_status ?? candidate.review_status ?? 'needs_review',
+    last_seen_at: runSeenAt
+  });
 }
 
-const rows = enrichCandidates([...discovered.values()]).map(row => ({
-  ...row,
-  discovered_from: row.discovered_from || 'Existing candidate queue'
-}));
+const rows = enrichCandidates([...candidates.values()]).map(toCandidateUpsertRow);
 if (!rows.length) {
   console.log('No candidate repositories found in this run.');
   process.exit(0);

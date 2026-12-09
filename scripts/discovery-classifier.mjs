@@ -103,3 +103,26 @@ export function enrichCandidates(rows) {
   }
   return addDuplicateGroups(rows);
 }
+
+
+// Build a stable PostgREST payload: every row in a bulk upsert must have the same keys.
+export function toCandidateUpsertRow(row = {}) {
+  const stars = Number(row.stars ?? 0);
+  const confidence = row.classification_confidence == null ? null : Number(row.classification_confidence);
+  return {
+    repository_url: row.repository_url ?? null,
+    repository_name: row.repository_name ?? row.full_name ?? 'Unknown repository',
+    description: row.description ?? null,
+    stars: Number.isFinite(stars) ? stars : 0,
+    pushed_at: row.pushed_at ?? null,
+    discovered_from: row.discovered_from ?? 'Existing candidate queue',
+    review_status: row.review_status ?? 'needs_review',
+    last_seen_at: row.last_seen_at ?? new Date().toISOString(),
+    candidate_type: row.candidate_type ?? 'unknown',
+    classification_reason: row.classification_reason ?? null,
+    classification_confidence: Number.isFinite(confidence) ? confidence : null,
+    duplicate_group: row.duplicate_group ?? null,
+    duplicate_count: Number.isInteger(Number(row.duplicate_count)) ? Number(row.duplicate_count) : 1,
+    duplicate_reason: row.duplicate_reason ?? null
+  };
+}
