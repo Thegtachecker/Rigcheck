@@ -56,3 +56,14 @@ test('does not group short or generic descriptions', async () => {
   assert.equal(rows[0].duplicate_group, null);
   assert.equal(rows[1].duplicate_group, null);
 });
+
+
+test('normalizes bulk upsert rows to one stable set of database keys', async () => {
+  const { toCandidateUpsertRow } = await import('../scripts/discovery-classifier.mjs');
+  const a = toCandidateUpsertRow({ repository_url: 'https://github.com/a/b', repository_name: 'a/b', last_seen_at: '2026-01-01T00:00:00Z' });
+  const b = toCandidateUpsertRow({ repository_url: 'https://github.com/c/d', repository_name: 'c/d', stars: 10, candidate_type: 'launcher', duplicate_group: 'desc-123' });
+  assert.deepEqual(Object.keys(a), Object.keys(b));
+  assert.equal(a.candidate_type, 'unknown');
+  assert.equal(a.duplicate_group, null);
+  assert.equal(b.candidate_type, 'launcher');
+});
