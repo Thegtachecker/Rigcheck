@@ -2,34 +2,26 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { safeHttpsUrl, renderProjectSources, renderProjectUpdates } = require('../project-info.js');
 
-test('only HTTPS source URLs are accepted', () => {
-  assert.equal(safeHttpsUrl('https://example.com/source'), 'https://example.com/source');
+test('external HTTPS URLs are never returned for display', () => {
+  assert.equal(safeHttpsUrl('https://example.com/source'), null);
   assert.equal(safeHttpsUrl('javascript:alert(1)'), null);
   assert.equal(safeHttpsUrl('http://example.com'), null);
   assert.equal(safeHttpsUrl('not a url'), null);
 });
 
-test('source labels are escaped and unsafe links are omitted', () => {
+test('project source listings explain that external links are not provided', () => {
   const html = renderProjectSources([
-    { source_name: '<img src=x onerror=alert(1)>', source_url: 'https://example.com', source_type: 'official_repository' },
-    { source_name: 'Bad link', source_url: 'javascript:alert(1)' }
+    { source_name: 'Repository', source_url: 'https://github.com/example/project' },
+    { source_name: 'Build', source_url: 'https://example.com/build.zip' }
   ]);
-  assert.match(html, /&lt;img/);
-  assert.doesNotMatch(html, /<img/);
-  assert.doesNotMatch(html, /javascript:/);
-  assert.match(html, /rel="noopener noreferrer"/);
+  assert.match(html, /External project, repository, build, and download links are not provided/);
+  assert.doesNotMatch(html, /<a\s|github\.com|build\.zip/);
 });
 
-test('only published updates with safe links appear, newest three first', () => {
-  const updates = [1, 2, 3, 4].map(day => ({
-    headline: `Update ${day}`, source_url: `https://example.com/${day}`,
-    source_published_at: `2026-12-0${day}T00:00:00Z`, published: true
-  }));
-  updates.push({ headline: 'Private', source_url: 'https://example.com/private', published: false });
-  updates.push({ headline: 'Unsafe', source_url: 'javascript:alert(1)', published: true });
-  const html = renderProjectUpdates(updates);
-  assert.match(html, /Update 4/);
-  assert.match(html, /Update 2/);
-  assert.doesNotMatch(html, /Update 1/);
-  assert.doesNotMatch(html, /Private|Unsafe|javascript:/);
+test('project update listings do not expose external URLs or build links', () => {
+  const html = renderProjectUpdates([
+    { headline: 'New build', source_url: 'https://example.com/build', published: true }
+  ]);
+  assert.match(html, /External project and build links are not provided/);
+  assert.doesNotMatch(html, /<a\s|example\.com|New build/);
 });
