@@ -62,7 +62,7 @@ function protectTextField(id){const field=$(id);if(!field)return;field.addEventL
 ['checkBuild','checkGpu','sBuild','sGpu','sCpu','sSettings'].forEach(protectTextField);
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function statusLabel(s){return ({active_reported:'Active reported',unclear:'Unclear',inactive_reported:'Inactive reported',needs_review:'Needs verification'})[s]||'Needs verification';}
-function isLauncherProject(p){return /\\b(launcher|manager|installer)\\b/i.test(String(p.name||'')+' '+String(p.description||''));}
+function isLauncherProject(p){return /\b(launcher|manager|installer)\b/i.test(String(p.name||'')+' '+String(p.description||''));}
 function projectEvidence(p){
  if(!p.id||isLauncherProject(p))return {level:'none',count:0,qualified:0};
  const rows=approvedReports.filter(r=>r.project_id===p.id);
