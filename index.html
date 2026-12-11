@@ -31,9 +31,14 @@
 // Add your Supabase Project URL and publishable/anon key after creating the project.
 const CONFIG={url:'https://hrridhcxlaziieyhyqyh.supabase.co',key:'sb_publishable_5-G2DBHwXSgVnVUGa97GMQ_YbY7hfXF'};
 const seedProjects=[
- {id:'',slug:'larp-cnf',name:'LARP / CNF',status:'needs_review',description:'Community-mentioned project; current status and builds require verification.'},
- {id:'',slug:'darner',name:'Darner',status:'needs_review',description:'Community-mentioned project; current status and builds require verification.'},
- {id:'',slug:'revictory',name:'ReVIctory',status:'needs_review',description:'Community-mentioned project; current status and builds require verification.'}
+ {id:'',slug:'vice-launcher',name:'Vice Launcher',status:'needs_review',description:'Launcher / manager. Community reports describe support for Windows, Linux and SteamOS; current features and compatibility require verification. Not a GTA VI runner/build.'},
+ {id:'',slug:'americas-launcher',name:'Americas Launcher',status:'needs_review',description:'Launcher / manager for selecting and managing community runners. Current features and compatibility require verification. Not a GTA VI runner/build.'},
+ {id:'',slug:'cnf-launcher',name:'CNF Launcher',status:'needs_review',description:'Launcher / manager associated with the CNF / LARP community project. Current features and compatibility require verification.'},
+ {id:'',slug:'larp-city',name:'LarpCity',status:'needs_review',description:'Community runner / project. Current build status and compatibility require verification.'},
+ {id:'',slug:'larp-amd',name:'Larp-AMD',status:'needs_review',description:'Community runner / build variant reported for AMD graphics. Current build status and compatibility require verification.'},
+ {id:'',slug:'larp-cnf',name:'LARP / CNF',status:'needs_review',description:'Community runner / project family. Kept separate from launcher/manager applications; current build status requires verification.'},
+ {id:'',slug:'darner',name:'Darner',status:'needs_review',description:'Community runner / project. Current build status and compatibility require verification.'},
+ {id:'',slug:'revictory',name:'ReVIctory',status:'needs_review',description:'Community runner / project. Current build status and compatibility require verification.'}
 ];
 let db=null,projects=[...seedProjects],projectSources=[],projectUpdates=[];
 const $=id=>document.getElementById(id);
